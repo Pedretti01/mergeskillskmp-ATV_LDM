@@ -1,5 +1,6 @@
 package com.fatec.merge_skills_kmp
 
+import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
@@ -9,6 +10,7 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+
 
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
@@ -22,27 +24,42 @@ data class HealthResponse(
     val timestamp: Long
 )
 
+@Serializable
+data class AppInfo(
+    val version: String,
+    val kmp: Boolean
+)
+
 fun Application.module() {
-    // Pipeline configuration
     install(ContentNegotiation) {
-        json(Json {
-            prettyPrint = true
-            isLenient = true
-            ignoreUnknownKeys = true
-        })
+        json(
+            Json {
+                prettyPrint = true
+                isLenient = true
+                ignoreUnknownKeys = true
+            }
+        )
     }
-    
-    // Core routes
+
     routing {
         get("/") {
-            call.respondText("API LDDM/PDM (mergeskillskmp). Tente acessar /api/health")
+            call.respondText("API LDDM/PDM (Aula 01). Tente acessar /api/health")
         }
-        
+
         get("/api/health") {
             call.respond(
                 HealthResponse(
                     status = "Status UP",
                     timestamp = System.currentTimeMillis()
+                )
+            )
+        }
+
+        get("/api/version") {
+            call.respond(
+                AppInfo(
+                    version = "1.0.0",
+                    kmp = true
                 )
             )
         }

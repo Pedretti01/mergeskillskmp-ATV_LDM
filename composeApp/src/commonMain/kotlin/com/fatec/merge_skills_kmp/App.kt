@@ -24,6 +24,12 @@ import mergeskillskmp.composeapp.generated.resources.compose_multiplatform
 fun App() {
     MaterialTheme {
         var showContent by remember { mutableStateOf(false) }
+
+        val appInfo = AppInfo(
+            version = "1.0.0",
+            kmp = true
+        )
+
         Column(
             modifier = Modifier
                 .background(androidx.compose.ui.graphics.Color(0xFF0F0F0F))
@@ -42,6 +48,8 @@ fun App() {
                 ) {
                     Image(painterResource(Res.drawable.compose_multiplatform), null)
                     Text("Compose: $greeting", color = androidx.compose.ui.graphics.Color(0xFFE5E5E5))
+                    Text("Version: ${appInfo.version}", color = androidx.compose.ui.graphics.Color(0xFFE5E5E5))
+                    Text("KMP: ${appInfo.kmp}", color = androidx.compose.ui.graphics.Color(0xFFE5E5E5))
                 }
             }
         }
