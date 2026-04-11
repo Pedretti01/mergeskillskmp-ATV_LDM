@@ -16,14 +16,14 @@ fun createAppSupabaseClient(
         supabaseUrl = supabaseUrl,
         supabaseKey = supabaseKey
     ) {
-        install(Postgrest)
-        install(Auth)
-        install(Storage)
-        
+        install(Postgrest)   // Acesso ao banco (queries, inserts, etc.)
+        install(Auth)        // Autenticação (login, register, JWT)
+        install(Storage)     // Armazenamento de arquivos (fotos, docs)
+
         defaultSerializer = KotlinXSerializer(Json {
-            ignoreUnknownKeys = true
-            prettyPrint = true
-            isLenient = true
+            ignoreUnknownKeys = true  // Ignora campos extra do JSON
+            prettyPrint = true        // JSON formatado nos logs
+            isLenient = true          // Aceita JSON "relaxado"
         })
     }
 }

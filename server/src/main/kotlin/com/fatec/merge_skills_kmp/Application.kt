@@ -65,11 +65,11 @@ fun Application.module() {
         get("/") {
             call.respondText("API LDDM/PDM (mergeskillskmp). Tente acessar /api/health")
         }
-        
+
         get("/api/health") {
             call.respond(
                 HealthResponse(
-                    status = "Status UP",
+                    status = if (supabase != null) "UP (Supabase OK)" else "DEGRADED (sem Supabase)",
                     timestamp = System.currentTimeMillis()
                 )
             )
