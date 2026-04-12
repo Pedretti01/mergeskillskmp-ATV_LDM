@@ -14,29 +14,19 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
 fun Route.lessonRoutes(supabase: SupabaseClient) {
-    route("/api/courses/{id}/lessons") {
+    route("/api/lessons") {
         get {
             try {
-                val courseId = call.parameters["id"]?.toIntOrNull()
-                if (courseId == null) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "ID do curso inválido"))
-                    return@get
-                }
-                
-                val lessons = supabase.postgrest["lessons"].select {
-                    filter {
-                        eq("course_id", courseId)
-                    }
-                }.decodeList<Lesson>()
-                
+                val lessons = supabase.postgrest["lessons"].select().decodeList<Lesson>()
                 call.respond(lessons)
             } catch (e: Exception) {
-                call.respond(HttpStatusCode.InternalServerError, mapOf("error" to e.message))
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    mapOf("error" to (e.message ?: "Erro ao buscar lições"))
+                )
             }
         }
-    }
 
-    route("/api/lessons") {
         post {
             try {
                 val lesson = call.receive<LessonInsert>()
@@ -45,7 +35,38 @@ fun Route.lessonRoutes(supabase: SupabaseClient) {
                 }.decodeSingle<Lesson>()
                 call.respond(HttpStatusCode.Created, result)
             } catch (e: Exception) {
-                call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Falha ao criar lição: ${e.message}"))
+                call.respond(
+                    HttpStatusCode.BadRequest,
+                    mapOf("error" to "Falha ao criar lição: ${e.message}")
+                )
+            }
+        }
+    }
+
+    route("/api/courses/{id}/lessons") {
+        get {
+            try {
+                val courseId = call.parameters["id"]?.toIntOrNull()
+                if (courseId == null) {
+                    call.respond(
+                        HttpStatusCode.BadRequest,
+                        mapOf("error" to "ID do curso inválido")
+                    )
+                    return@get
+                }
+
+                val lessons = supabase.postgrest["lessons"].select {
+                    filter {
+                        eq("course_id", courseId)
+                    }
+                }.decodeList<Lesson>()
+
+                call.respond(lessons)
+            } catch (e: Exception) {
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    mapOf("error" to (e.message ?: "Erro ao buscar lições do curso"))
+                )
             }
         }
     }
